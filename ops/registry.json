@@ -1,0 +1,273 @@
+{
+  "account": null,
+  "repo": null,
+  "pagesBase": null,
+  "classes": {
+    "1": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "2": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "3": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "4": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "5": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "6": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    },
+    "7": {
+      "shelf": {
+        "url": null,
+        "sections": {}
+      },
+      "teams": {
+        "1": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "2": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "3": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "4": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "5": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        },
+        "6": {
+          "workspace": null,
+          "result": null,
+          "status": "todo"
+        }
+      }
+    }
+  }
+}
