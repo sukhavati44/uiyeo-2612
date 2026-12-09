@@ -12,7 +12,9 @@
   ops/procedure.md         ← 반 하나를 세팅하는 체크리스트
   ops/notice-template.md    ← 반별 안내문 틀
   ops/scaffold.mjs       ← 폴더·접속 화면 재생성 스크립트 (기존 파일은 덮어쓰지 않음)
+  ops/build-lesson.mjs   ← 대장의 반별 링크를 통합 교안 HTML에 갱신 (node ops/build-lesson.mjs)
   index.html              ← 전체 접속 화면 (1~7반)
+  lesson/                 ← 3학년 1~7반 공용 교안 (?class=N)과 로컬 실행 도구
   classN/                    ← N = 1..7
     index.html            ← 반 접속 화면 (team1~6 링크)
     notice.md              ← 학생용 안내문 원고 (패들렛 "📌 안내" 열에 게시)

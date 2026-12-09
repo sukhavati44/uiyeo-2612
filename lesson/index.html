@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 활용 역사 탐구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/* ───────── 토큰 ───────── */
+:root {
+  --paper: #f5f0e6;
+  --paper-2: #ebe3d3;
+  --ink: #18203a;
+  --ink-2: #4a5170;
+  --ember: #e4572e;
+  --ember-soft: #fbd9c9;
+  --teal: #1d8a83;
+  --teal-soft: #cdeae6;
+  --gold: #f0b429;
+  --line: #d6ccb8;
+  --white: #fffdf8;
+  --display: "Black Han Sans", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --body: "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: #0f1424;
+  color: var(--ink);
+  font-family: var(--body);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+
+/* ───────── 무대 (1600×900 고정 후 화면에 맞춰 축소·확대) ───────── */
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; }
+#stage {
+  position: relative; width: 1600px; height: 900px; flex: none;
+  position: absolute; left: 50%; top: 50%;
+  transform-origin: center center;
+  background: var(--paper);
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.slide {
+  position: absolute; inset: 0;
+  padding: 80px 110px 90px;
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden;
+  transition: opacity .45s ease, visibility 0s linear .45s;
+}
+.slide.active { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+.slide.dark { background: var(--ink); color: var(--paper); }
+.slide.ember { background: var(--ember); color: var(--white); }
+
+/* 공통 머리 */
+.tag {
+  display: inline-flex; align-items: center; gap: 12px;
+  font: 700 22px/1 var(--body); letter-spacing: .04em; color: var(--ember);
+  margin-bottom: 22px;
+}
+.tag b {
+  display: inline-grid; place-items: center; min-width: 54px; height: 38px; padding: 0 10px;
+  background: var(--ember); color: var(--white); border-radius: 8px; font-size: 20px;
+}
+.dark .tag, .ember .tag { color: var(--gold); }
+.dark .tag b { background: var(--gold); color: var(--ink); }
+.ember .tag b { background: var(--white); color: var(--ember); }
+h1, h2 { font-family: var(--display); font-weight: 400; letter-spacing: -.01em; }
+h1 { font-size: 104px; line-height: 1.08; }
+h2 { font-size: 66px; line-height: 1.15; margin-bottom: 34px; }
+.lead { font-size: 32px; line-height: 1.6; color: var(--ink-2); max-width: 1250px; }
+.dark .lead { color: #c8cce0; }
+.ember .lead { color: #fff2ea; }
+.big-quote {
+  font-family: var(--display); font-size: 70px; line-height: 1.3; max-width: 1300px;
+}
+.big-quote em { font-style: normal; color: var(--gold); }
+.small { font-size: 22px; color: var(--ink-2); }
+.dark .small { color: #9aa1bd; }
+.spacer { flex: 1; }
+
+/* 하단 바 */
+#chrome {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 40px; font: 500 18px var(--body); color: var(--ink-2);
+  pointer-events: none; z-index: 20;
+}
+#chrome.on-dark { color: #9aa1bd; }
+#progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--ember); transition: width .4s ease; z-index: 21; }
+#counter { font-variant-numeric: tabular-nums; }
+
+/* 단계 표시(fragment) */
+.f { opacity: 0; transform: translateY(24px); transition: opacity .5s ease, transform .5s ease; }
+.f.on { opacity: 1; transform: none; }
+.f.pop { transform: scale(.85); }
+.f.pop.on { transform: none; }
+
+/* ───────── 표지 ───────── */
+.cover { padding: 0; flex-direction: row; }
+.cover .left { flex: 1.15; padding: 110px 0 100px 110px; display: flex; flex-direction: column; }
+.cover .right { flex: 1; position: relative; }
+.cover .kicker { font: 700 24px var(--body); color: var(--gold); letter-spacing: .06em; margin-bottom: 30px; }
+.cover h1 { color: var(--paper); }
+.cover h1 span { color: var(--ember); }
+.cover .meta { margin-top: auto; font-size: 26px; color: #c8cce0; line-height: 1.7; }
+.anvil { position: absolute; inset: 0; display: grid; place-items: center; }
+.anvil svg { width: 560px; height: 560px; }
+.spark { animation: spark 2.4s ease-out infinite; transform-origin: 300px 250px; }
+.spark:nth-child(2) { animation-delay: .4s; } .spark:nth-child(3) { animation-delay: .9s; }
+.spark:nth-child(4) { animation-delay: 1.3s; } .spark:nth-child(5) { animation-delay: 1.8s; }
+@keyframes spark {
+  0% { opacity: 0; transform: translate(0,0) scale(.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+.hammer { animation: swing 2.4s ease-in-out infinite; transform-origin: 420px 120px; }
+@keyframes swing {
+  0%, 100% { transform: rotate(-28deg); }
+  45% { transform: rotate(-28deg); }
+  58% { transform: rotate(6deg); }
+  70% { transform: rotate(-4deg); }
+}
+
+/* ───────── 영상 ───────── */
+.video-row { display: flex; gap: 56px; align-items: stretch; flex: 1; min-height: 0; }
+.video-box {
+  flex: 1.55; position: relative; background: #000; border-radius: 18px; overflow: hidden;
+  aspect-ratio: 16/9; align-self: center; width: 100%;
+}
+.video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-box .fallback {
+  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+  color: #9aa1bd; font-size: 22px; padding: 30px; z-index: 0;
+}
+.video-box iframe { z-index: 1; }
+.video-side { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.q-card {
+  background: var(--white); border-radius: 16px; padding: 24px 28px;
+  font-size: 27px; line-height: 1.5; border-left: 8px solid var(--ember);
+  box-shadow: 0 6px 18px rgba(24,32,58,.08);
+}
+.dark .q-card { background: #222b4a; color: var(--paper); }
+.vid-note { font-size: 20px; margin-top: 8px; }
+
+/* ───────── 챗봇 vs 에이전트 ───────── */
+.vs { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; flex: 1; }
+.vs-col { background: var(--white); border-radius: 22px; padding: 36px 40px; display: flex; flex-direction: column; gap: 18px; }
+.vs-col h3 { font: 900 36px var(--body); display: flex; align-items: center; gap: 14px; }
+.vs-col h3 small { font: 500 22px var(--body); color: var(--ink-2); }
+.bubble { padding: 16px 22px; border-radius: 18px; font-size: 25px; max-width: 85%; line-height: 1.45; }
+.bubble.me { align-self: flex-end; background: var(--ink); color: var(--paper); border-bottom-right-radius: 4px; }
+.bubble.ai { align-self: flex-start; background: var(--paper-2); border-bottom-left-radius: 4px; }
+.chain { display: flex; flex-direction: column; gap: 12px; }
+.step-pill {
+  display: flex; align-items: center; gap: 16px; padding: 14px 20px; border-radius: 14px;
+  background: var(--teal-soft); font-size: 25px; font-weight: 500;
+}
+.step-pill i { font-style: normal; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: #fff; font-weight: 900; flex: none; }
+.step-pill.out { background: var(--teal); color: #fff; }
+.step-pill.out i { background: #fff; color: var(--teal); }
+
+/* ───────── 행랑채 자리 ───────── */
+.hold {
+  flex: 1; border: 4px dashed #4a5578; border-radius: 26px;
+  display: grid; place-items: center; text-align: center; position: relative; overflow: hidden;
+}
+.hold iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+.hold .ph h3 { font-family: var(--display); font-weight: 400; font-size: 54px; color: var(--paper); margin-bottom: 14px; }
+.hold .ph p { font-size: 26px; color: #9aa1bd; line-height: 1.6; }
+.hg-open {
+  margin-top: 34px; font: 900 34px var(--body); padding: 22px 44px; border-radius: 18px; border: 0; cursor: pointer;
+  background: var(--gold); color: var(--ink); box-shadow: 0 0 0 0 rgba(240,180,41,.5); animation: hgpulse 2.2s infinite;
+}
+@keyframes hgpulse { 70% { box-shadow: 0 0 0 22px rgba(240,180,41,0); } 100% { box-shadow: 0 0 0 0 rgba(240,180,41,0); } }
+#hg-overlay { position: fixed; inset: 0; z-index: 90; background: #070914; display: none; }
+#hg-overlay.open { display: block; }
+#hg-overlay iframe { width: 100%; height: 100%; border: 0; }
+#hg-overlay .hg-close { position: absolute; left: 14px; bottom: 14px; z-index: 2; padding: 8px 16px; border-radius: 10px; border: 1px solid #39405e; background: rgba(15,20,36,.8); color: #c8cce0; font: 700 14px var(--body); cursor: pointer; }
+.hold .ph code { background: #222b4a; padding: 4px 10px; border-radius: 6px; font-size: 22px; color: var(--gold); }
+
+/* ───────── 4단계 가로 흐름 ───────── */
+.flow { display: flex; align-items: stretch; gap: 0; margin-top: 10px; }
+.flow .node {
+  flex: 1; background: var(--white); border-radius: 22px; padding: 34px 28px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 16px; position: relative;
+}
+.flow .node .ico { width: 110px; height: 110px; border-radius: 28px; display: grid; place-items: center; font-size: 60px; background: var(--paper-2); }
+.flow .node h4 { font: 900 32px var(--body); }
+.flow .node p { font-size: 22px; color: var(--ink-2); line-height: 1.45; }
+.flow .arrow { width: 70px; display: grid; place-items: center; font-size: 44px; color: var(--ember); flex: none; }
+.flow .node.hot { background: var(--ember); color: #fff; }
+.flow .node.hot p { color: #ffe6db; }
+.flow .node.hot .ico { background: rgba(255,255,255,.2); }
+.flow .node.cool { background: var(--teal); color: #fff; }
+.flow .node.cool p { color: #dff4f1; }
+.flow .node.cool .ico { background: rgba(255,255,255,.2); }
+
+/* 파이프라인 (점이 흐르는 애니메이션) */
+.pipe { position: relative; margin: 30px 0 10px; }
+.pipe .track { position: absolute; left: 8%; right: 8%; top: 74px; height: 8px; background: var(--line); border-radius: 4px; }
+.pipe .dot {
+  position: absolute; top: 64px; left: 8%; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--ember); box-shadow: 0 0 0 8px rgba(228,87,46,.2);
+  animation: travel 6s cubic-bezier(.6,0,.4,1) infinite;
+}
+@keyframes travel {
+  0% { left: 8%; } 22% { left: 8%; }
+  33% { left: 36%; } 50% { left: 36%; }
+  61% { left: 63%; } 78% { left: 63%; }
+  89% { left: calc(92% - 28px); } 100% { left: calc(92% - 28px); }
+}
+.pipe .stops { position: relative; display: flex; justify-content: space-between; padding: 0 3%; }
+.pipe .stop { width: 23%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pipe .stop .ico { width: 150px; height: 150px; border-radius: 40px; background: var(--white); display: grid; place-items: center; font-size: 70px; border: 4px solid var(--line); position: relative; z-index: 2; }
+.pipe .stop h4 { font: 900 30px var(--body); }
+.pipe .stop p { font-size: 22px; color: var(--ink-2); line-height: 1.45; }
+.pipe .stop:nth-child(1) .ico { animation: lit 6s infinite 0s; }
+.pipe .stop:nth-child(2) .ico { animation: lit2 6s infinite; }
+.pipe .stop:nth-child(3) .ico { animation: lit3 6s infinite; }
+.pipe .stop:nth-child(4) .ico { animation: lit4 6s infinite; }
+@keyframes lit  { 0%,20% { border-color: var(--ember); transform: scale(1.06); } 26%,100% { border-color: var(--line); transform: none; } }
+@keyframes lit2 { 0%,30% { border-color: var(--line); transform: none; } 34%,48% { border-color: var(--ember); transform: scale(1.06); } 54%,100% { border-color: var(--line); transform: none; } }
+@keyframes lit3 { 0%,58% { border-color: var(--line); transform: none; } 62%,76% { border-color: var(--ember); transform: scale(1.06); } 82%,100% { border-color: var(--line); transform: none; } }
+@keyframes lit4 { 0%,86% { border-color: var(--line); transform: none; } 90%,100% { border-color: var(--teal); transform: scale(1.06); } }
+
+/* ───────── 상상 카드 ───────── */
+.ideas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; flex: 1; }
+.idea {
+  background: var(--white); border-radius: 22px; padding: 30px 24px; display: flex; flex-direction: column; gap: 16px;
+  border-top: 10px solid var(--c, var(--ember));
+}
+.idea .emo { font-size: 58px; }
+.idea h4 { font: 900 28px/1.35 var(--body); }
+.idea p { font-size: 20px; line-height: 1.55; color: var(--ink-2); }
+.notice {
+  margin-top: 26px; padding: 18px 26px; border-radius: 14px; background: var(--ink); color: var(--paper);
+  font-size: 25px; display: flex; gap: 16px; align-items: center;
+}
+.notice b { color: var(--gold); }
+
+/* ───────── 링크·QR 화면 ───────── */
+.link-hero { display: flex; gap: 60px; align-items: center; flex: 1; }
+.qr-big { background: #fff; padding: 22px; border-radius: 24px; box-shadow: 0 10px 30px rgba(24,32,58,.12); flex: none; }
+.qr-big .qr { width: 330px; height: 330px; }
+.qr img, .qr canvas { width: 100% !important; height: 100% !important; display: block; image-rendering: pixelated; }
+.url-pill {
+  display: inline-block; margin-top: 16px; font: 500 22px/1.4 ui-monospace, Consolas, monospace;
+  background: var(--white); border: 2px solid var(--line); padding: 10px 18px; border-radius: 12px; word-break: break-all;
+  text-decoration: none;
+}
+.url-pill:hover { border-color: var(--ember); }
+.url-pill.yt { align-self: flex-start; font: 700 20px var(--body); margin-top: 0; padding: 8px 16px; }
+.dark .url-pill.yt { background: #222b4a; color: var(--paper); border-color: #39405e; }
+.grid6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+.team-card {
+  background: var(--white); border-radius: 20px; padding: 20px 16px 18px; text-align: center; text-decoration: none;
+  display: flex; flex-direction: column; align-items: center; gap: 12px; border: 3px solid transparent;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.team-card:hover { transform: translateY(-4px); border-color: var(--ember); }
+.team-card h4 { font: 900 32px var(--body); }
+.team-card .qr { width: 180px; height: 180px; background: #fff; padding: 12px; border-radius: 10px; }
+.team-card .open { font-size: 19px; font-weight: 700; color: var(--ember); }
+.team-card.res .open { color: var(--teal); }
+.dark .team-card { background: #222b4a; color: var(--paper); }
+
+/* ───────── 데모 화면 공통 ───────── */
+.demo-wrap { display: flex; gap: 50px; flex: 1; min-height: 0; align-items: center; }
+.demo-steps { width: 440px; flex: none; display: flex; flex-direction: column; gap: 14px; }
+.demo-steps li {
+  list-style: none; display: flex; gap: 16px; align-items: flex-start; padding: 16px 20px; border-radius: 14px;
+  font-size: 25px; line-height: 1.4; color: var(--ink-2); transition: all .35s ease; background: transparent;
+}
+.demo-steps li i { font-style: normal; flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-2); font-weight: 900; font-size: 20px; color: var(--ink-2); transition: all .35s ease; }
+.demo-steps li.cur { background: var(--white); color: var(--ink); box-shadow: 0 6px 18px rgba(24,32,58,.08); }
+.demo-steps li.cur i { background: var(--ember); color: #fff; }
+.screen {
+  flex: 1; height: 600px; position: relative; background: #fff; border-radius: 18px; overflow: hidden;
+  box-shadow: 0 18px 50px rgba(24,32,58,.18); border: 1px solid var(--line);
+}
+.screen .bar { height: 44px; background: #ece8df; display: flex; align-items: center; gap: 8px; padding: 0 16px; }
+.screen .bar span { width: 12px; height: 12px; border-radius: 50%; background: #d6cfc0; }
+.screen .bar .addr { flex: 1; margin-left: 12px; height: 26px; border-radius: 8px; background: #fff; font: 15px/26px ui-monospace, Consolas, monospace; color: #666; padding: 0 12px; white-space: nowrap; overflow: hidden; }
+.layer { position: absolute; left: 0; right: 0; top: 44px; bottom: 0; opacity: 0; transition: opacity .45s ease; }
+.cursor {
+  position: absolute; width: 34px; height: 34px; z-index: 30; pointer-events: none;
+  transition: left .9s cubic-bezier(.5,0,.3,1), top .9s cubic-bezier(.5,0,.3,1), opacity .3s;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.35));
+}
+.cursor::after {
+  content: ""; position: absolute; left: -12px; top: -12px; width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(228,87,46,.45); transform: scale(0); opacity: 0;
+}
+.cursor.click::after { animation: ripple .6s ease-out; }
+@keyframes ripple { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+
+/* 패들렛 선반 보드 모형 */
+.board { position: absolute; inset: 0; background: linear-gradient(135deg, #f3ead8, #e9dcc4); padding: 18px; }
+.board .btitle { font: 900 20px var(--body); margin-bottom: 12px; color: #3b3326; }
+.cols { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; height: calc(100% - 36px); }
+.col { background: rgba(255,255,255,.45); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; transition: all .4s ease; }
+.col h5 { font: 700 15px var(--body); color: #3b3326; padding: 4px 2px; }
+.col.hl { background: rgba(228,87,46,.18); box-shadow: inset 0 0 0 3px var(--ember); }
+.pcard { background: #fff; border-radius: 8px; padding: 8px; font-size: 12.5px; line-height: 1.35; color: #444; box-shadow: 0 1px 3px rgba(0,0,0,.08); transition: all .4s ease; }
+.pcard b { display: block; font-size: 13.5px; color: #222; margin-bottom: 2px; }
+.pcard.blue { background: #dfe9ff; } .pcard.green { background: #dcf3e2; } .pcard.orange { background: #ffe5cc; }
+.pcard.hl { box-shadow: 0 0 0 3px var(--ember); transform: scale(1.04); }
+.pcard.new { opacity: 0; transform: translateY(-10px); }
+.addbtn { margin-top: auto; text-align: center; font-size: 22px; font-weight: 700; color: #8a7a5e; background: rgba(255,255,255,.6); border-radius: 8px; padding: 4px; transition: all .3s; }
+.addbtn.hl { background: var(--ember); color: #fff; }
+
+/* 휴대폰 QR 스캔 */
+.scan { position: absolute; inset: 0; display: grid; place-items: center; background: #23283a; }
+.phone { width: 250px; height: 470px; border-radius: 36px; background: #0d1020; padding: 14px; box-shadow: 0 0 0 3px #3a4060; position: relative; }
+.phone .view { width: 100%; height: 100%; border-radius: 26px; background: linear-gradient(#3a3f55, #2a2f44); display: grid; place-items: center; position: relative; overflow: hidden; }
+.phone .frame { width: 150px; height: 150px; border: 4px solid var(--gold); border-radius: 14px; position: relative; display: grid; place-items: center; }
+.phone .frame .mini-qr { width: 110px; height: 110px; background:
+  repeating-linear-gradient(90deg, #fff 0 10px, transparent 10px 20px),
+  repeating-linear-gradient(0deg, #fff 0 10px, #222 10px 20px); opacity: .85; border-radius: 4px; }
+.phone .line { position: absolute; left: 6%; right: 6%; height: 3px; background: var(--ember); box-shadow: 0 0 12px var(--ember); animation: scanline 1.6s ease-in-out infinite; top: 10%; }
+@keyframes scanline { 0%,100% { top: 10%; } 50% { top: 88%; } }
+.phone .ok { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); background: var(--teal); color: #fff; font-size: 15px; padding: 6px 14px; border-radius: 20px; white-space: nowrap; opacity: 0; transition: opacity .3s .6s; }
+
+/* 화이트보드 모형 */
+.wb { position: absolute; inset: 0; background: #fbfaf6; background-image: radial-gradient(#d8d2c4 1.2px, transparent 1.2px); background-size: 22px 22px; }
+.sticky { position: absolute; width: 170px; padding: 14px; font-size: 15px; line-height: 1.4; border-radius: 4px; box-shadow: 0 4px 10px rgba(0,0,0,.12); transform: scale(0) rotate(-6deg); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.sticky.y { background: #fff3a8; } .sticky.p { background: #ffd1dc; } .sticky.b { background: #cfe8ff; } .sticky.g { background: #d6f5d0; }
+.wb .wbt { position: absolute; left: 20px; top: 14px; font: 900 18px var(--body); color: #555; }
+
+/* 게시물 작성창 */
+.composer { position: absolute; left: 50%; top: 50%; width: 520px; transform: translate(-50%, -46%) scale(.96); background: #fff; border-radius: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.25); padding: 22px 26px; opacity: 0; transition: all .4s ease; z-index: 5; }
+.composer .ttl { font: 900 20px var(--body); padding-bottom: 10px; border-bottom: 2px solid #eee; margin-bottom: 10px; }
+.composer .ln { font-size: 15.5px; line-height: 1.85; color: #333; opacity: 0; transform: translateX(-8px); transition: all .35s ease; }
+.composer .ln b { color: var(--ember); font-weight: 700; }
+.composer .att { margin-top: 8px; display: inline-flex; gap: 8px; align-items: center; background: #f3efe6; padding: 6px 12px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .3s; }
+.composer .post-btn { position: absolute; right: 22px; bottom: 18px; background: #ccc; color: #fff; font-weight: 700; padding: 8px 20px; border-radius: 10px; font-size: 16px; transition: background .3s; }
+.dim { position: absolute; inset: 0; background: rgba(20,20,30,.35); opacity: 0; transition: opacity .4s; z-index: 4; }
+
+/* 결과물·콘티 비교 */
+.site { position: absolute; inset: 0; background: linear-gradient(160deg, #1f2a52, #3b2a5a); color: #fff; display: grid; place-items: center; text-align: center; }
+.site h6 { font: 900 34px var(--body); margin-bottom: 10px; }
+.site p { font-size: 17px; opacity: .8; }
+.site .btns { margin-top: 20px; display: flex; gap: 12px; justify-content: center; }
+.site .btns span { padding: 10px 18px; border-radius: 10px; background: rgba(255,255,255,.15); font-size: 16px; }
+.compare { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+.compare > div { padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.compare .conti { background: #fbfaf6; border-right: 2px dashed #ccc; }
+.compare .draft { background: #f2f4fb; }
+.compare h6 { font: 900 19px var(--body); color: #555; }
+.cmp-row { display: flex; align-items: center; gap: 10px; background: #fff; padding: 12px 14px; border-radius: 10px; font-size: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.07); }
+.cmp-row .mk { margin-left: auto; font-weight: 900; font-size: 20px; opacity: 0; transform: scale(0); transition: all .35s cubic-bezier(.3,1.6,.5,1); }
+.mk.ok { color: var(--teal); } .mk.no { color: var(--ember); }
+.comment-box { position: absolute; right: 26px; bottom: 26px; width: 430px; background: #fff; border-radius: 12px; box-shadow: 0 14px 40px rgba(0,0,0,.2); padding: 16px 20px; opacity: 0; transform: translateY(20px); transition: all .4s ease; z-index: 6; }
+.comment-box .who { font-size: 13px; color: #888; margin-bottom: 6px; }
+.comment-box .ln { font-size: 15px; line-height: 1.75; opacity: 0; transition: opacity .3s; }
+.badge-ok { position: absolute; left: 26px; bottom: 26px; background: var(--teal); color: #fff; padding: 10px 18px; border-radius: 12px; font: 900 20px var(--body); opacity: 0; transform: scale(.6); transition: all .4s cubic-bezier(.3,1.6,.5,1); z-index: 6; }
+
+/* ── 데모1: 패들렛 들어가기 ── */
+#d-enter[data-step="1"] .l-scan { opacity: 1; }
+#d-enter[data-step="1"] .phone .ok { opacity: 1; }
+#d-enter[data-step="2"] .l-board, #d-enter[data-step="3"] .l-board { opacity: 1; }
+#d-enter[data-step="2"] .c-1, #d-enter[data-step="3"] .c-1 { background: rgba(228,87,46,.18); box-shadow: inset 0 0 0 3px var(--ember); }
+#d-enter[data-step="3"] .k-wb { box-shadow: 0 0 0 3px var(--ember); transform: scale(1.05); }
+#d-enter[data-step="4"] .l-wb { opacity: 1; }
+#d-enter[data-step="4"] .sticky { transform: scale(1) rotate(var(--r, -2deg)); }
+#d-enter[data-step="4"] .sticky:nth-of-type(2) { transition-delay: .3s; }
+#d-enter[data-step="4"] .sticky:nth-of-type(3) { transition-delay: .6s; }
+#d-enter[data-step="4"] .sticky:nth-of-type(4) { transition-delay: .9s; }
+#d-enter[data-step="4"] .sticky:nth-of-type(5) { transition-delay: 1.2s; }
+
+/* ── 데모2: 설계서 올리기 ── */
+#d-post .l-board { opacity: 1; }
+#d-post[data-step="1"] .c-1 { background: rgba(228,87,46,.18); box-shadow: inset 0 0 0 3px var(--ember); }
+#d-post[data-step="1"] .c-1 .addbtn { background: var(--ember); color: #fff; }
+#d-post[data-step="2"] .dim, #d-post[data-step="3"] .dim { opacity: 1; }
+#d-post[data-step="2"] .composer, #d-post[data-step="3"] .composer { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#d-post[data-step="2"] .composer .ln:nth-of-type(1),
+#d-post[data-step="2"] .composer .ln:nth-of-type(2) { opacity: 1; transform: none; }
+#d-post[data-step="3"] .composer .ln { opacity: 1; transform: none; }
+#d-post[data-step="3"] .composer .ln:nth-of-type(3) { transition-delay: .15s; }
+#d-post[data-step="3"] .composer .ln:nth-of-type(4) { transition-delay: .3s; }
+#d-post[data-step="3"] .composer .ln:nth-of-type(5) { transition-delay: .45s; }
+#d-post[data-step="3"] .composer .ln:nth-of-type(6) { transition-delay: .6s; }
+#d-post[data-step="3"] .composer .ln:nth-of-type(7) { transition-delay: .75s; }
+#d-post[data-step="3"] .composer .att { opacity: 1; transition-delay: 1s; }
+#d-post[data-step="3"] .composer .post-btn { background: var(--ember); transition-delay: 1.2s; }
+#d-post[data-step="4"] .c-1 .pcard.new { opacity: 1; transform: none; box-shadow: 0 0 0 3px var(--ember); }
+
+/* ── 데모3: 검수 기록 ── */
+#d-review[data-step="1"] .l-site { opacity: 1; }
+#d-review[data-step="2"] .l-cmp { opacity: 1; }
+#d-review[data-step="2"] .mk { opacity: 1; transform: scale(1); }
+#d-review[data-step="2"] .cmp-row:nth-child(3) .mk { transition-delay: .4s; }
+#d-review[data-step="2"] .cmp-row:nth-child(4) .mk { transition-delay: .8s; }
+#d-review[data-step="2"] .cmp-row:nth-child(5) .mk { transition-delay: 1.2s; }
+#d-review[data-step="3"] .l-board, #d-review[data-step="4"] .l-board { opacity: 1; }
+#d-review[data-step="3"] .comment-box, #d-review[data-step="4"] .comment-box { opacity: 1; transform: none; }
+#d-review[data-step="3"] .comment-box .ln, #d-review[data-step="4"] .comment-box .ln { opacity: 1; }
+#d-review[data-step="3"] .comment-box .ln:nth-of-type(2) { transition-delay: .3s; }
+#d-review[data-step="3"] .comment-box .ln:nth-of-type(3) { transition-delay: .6s; }
+#d-review[data-step="3"] .comment-box .ln:nth-of-type(4) { transition-delay: .9s; }
+#d-review[data-step="3"] .comment-box .ln:nth-of-type(5) { transition-delay: 1.2s; }
+#d-review[data-step="3"] .k-plan, #d-review[data-step="4"] .k-plan { box-shadow: 0 0 0 3px var(--ember); }
+#d-review[data-step="4"] .badge-ok { opacity: 1; transform: none; }
+
+/* ───────── 기타 블록 ───────── */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; flex: 1; }
+.tool {
+  background: var(--white); border-radius: 24px; padding: 36px 32px; display: flex; flex-direction: column; gap: 16px;
+}
+.tool .ico { font-size: 66px; }
+.tool h4 { font: 900 34px var(--body); }
+.tool p { font-size: 23px; line-height: 1.55; color: var(--ink-2); }
+.tool .chip { align-self: flex-start; font-size: 19px; font-weight: 700; padding: 6px 14px; border-radius: 30px; background: var(--paper-2); }
+.tool.hot { background: var(--teal); color: #fff; }
+.tool.hot p { color: #dff4f1; }
+.tool.hot .chip { background: rgba(255,255,255,.2); }
+
+.two-q { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; margin-top: 16px; }
+.qbox { background: var(--white); border-radius: 22px; padding: 34px 36px; }
+.qbox h4 { font-family: var(--display); font-weight: 400; font-size: 46px; color: var(--ember); margin-bottom: 14px; }
+.qbox p { font-size: 26px; line-height: 1.55; color: var(--ink-2); }
+
+.loop { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 10px; }
+.loop span { color: var(--ink); font-size: 30px; font-weight: 700; padding: 20px 30px; border-radius: 18px; background: var(--white); display: inline-flex; align-items: center; gap: 12px; }
+.loop span.go { background: var(--ember); color: #fff; }
+.loop .cyc { animation: bob 2.4s ease-in-out infinite; }
+.loop .cyc:nth-child(2) { animation-delay: .3s; } .loop .cyc:nth-child(3) { animation-delay: .6s; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.checks { display: flex; flex-direction: column; gap: 22px; margin-top: 10px; }
+.checks div { display: flex; align-items: center; gap: 22px; font-size: 34px; font-weight: 500; background: var(--white); padding: 24px 32px; border-radius: 18px; }
+.checks div i { font-style: normal; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; background: var(--teal); color: #fff; font-weight: 900; flex: none; }
+
+.big-num { font-family: var(--display); font-size: 220px; line-height: 1; color: var(--ember); }
+.section-title { justify-content: center; }
+.section-title h1 { font-size: 120px; }
+.section-title .lead { margin-top: 26px; }
+
+/* 발표자 메모 */
+#notes {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%) translateY(140%);
+  width: min(1100px, 92vw); max-height: 40vh; overflow: auto;
+  background: rgba(15,20,36,.95); color: #e8ebf5; border: 1px solid #39405e; border-radius: 14px;
+  padding: 18px 24px; font: 400 18px/1.7 var(--body); z-index: 50; transition: transform .3s ease;
+}
+#notes.show { transform: translateX(-50%) translateY(0); }
+#notes h6 { font: 700 14px var(--body); color: var(--gold); margin-bottom: 6px; letter-spacing: .05em; }
+#help {
+  position: fixed; right: 14px; top: 12px; z-index: 40; font: 500 13px var(--body); color: #8088a8;
+  background: rgba(15,20,36,.7); padding: 6px 12px; border-radius: 8px; transition: opacity .4s;
+}
+#help.hide { opacity: 0; pointer-events: none; }
+.nav-btn {
+  position: fixed; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%;
+  background: rgba(15,20,36,.55); color: #fff; border: 0; font-size: 24px; cursor: pointer; z-index: 40; opacity: 0; transition: opacity .3s;
+}
+body:hover .nav-btn { opacity: .7; }
+.nav-btn:hover { opacity: 1 !important; }
+#prev { left: 12px; } #next { right: 12px; }
+/* ───────── PDF 출력: 슬라이드 한 장 = 한 쪽 ───────── */
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  #viewport { position: static; display: block; }
+  #stage { position: static; transform: none !important; box-shadow: none; width: 1600px; height: auto; overflow: visible; background: none; }
+  .slide { position: relative; opacity: 1 !important; visibility: visible !important; width: 1600px; height: 900px; overflow: hidden; break-after: page; page-break-after: always; background: var(--paper); }
+  .slide.dark { background: var(--ink); } .slide.ember { background: var(--ember); }
+  .f { opacity: 1 !important; transform: none !important; }
+  #chrome, #progress, .nav-btn, #help, #notes, #hg-overlay, .cursor, .pipe .dot { display: none !important; }
+  .video-box iframe { display: none; }
+  .video-box .fallback { display: none; }
+  .slide[data-video*="O4AFfvocSBI"] .video-box { background: #000 url("https://i.ytimg.com/vi/O4AFfvocSBI/hqdefault.jpg") center / cover; }
+  .slide[data-video*="-xg5NP1sj2Y"] .video-box { background: #000 url("https://i.ytimg.com/vi/-xg5NP1sj2Y/hqdefault.jpg") center / cover; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+#class-picker { min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--ink); color:var(--paper); }
+#class-picker[hidden], .class-pending #viewport, .class-pending .nav-btn, .class-pending #help, .class-pending #notes { display:none }
+  body.class-pending { overflow:auto; }
+  .class-selection { width:min(100%, 640px); padding:clamp(25px, 6vw, 50px); border:1px solid rgba(255,255,255,.22); border-radius:22px; background:#18203a; }
+  .class-selection h1 { font-size:clamp(28px, 6vw, 58px); line-height:1.1; margin:0 0 16px; }
+  .class-selection p { margin:0 0 24px; }
+  .class-options { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:10px; }
+  @media (max-width: 520px) { .class-options { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  .class-options a { display:block; padding:12px 6px; text-align:center; text-decoration:none; color:#fff; background:#a93920; border-radius:10px; font-weight:700; }
+  .class-options a:hover, .class-options a:focus-visible { background:#e4572e; outline:2px solid #fff; }
+  [data-link][aria-disabled="true"] { cursor:default; }
+  [data-qr-link]:not([data-qr]) { display:grid; place-items:center; font-size:14px; color:#18203a; }
+  .addr { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+</style>
+</head>
+<body class="class-pending">
+<div id="viewport"><div id="stage">
+
+<!-- ═════════ 1. 표지 ═════════ -->
+<section class="slide dark cover" data-notes="AI 활용 역사 탐구 수업. 두 차시는 하나의 연속된 프로젝트로 운영합니다.">
+  <div class="left">
+    <div class="kicker">3학년 역사 · 자유 주제 탐구 수업</div>
+    <h1>AI 활용<br><span>역사</span><br>탐구</h1>
+    <div class="meta">3학년 <span data-label="CLASS"></span>반</div>
+  </div>
+  <div class="right">
+    <div class="anvil">
+      <svg viewBox="0 0 600 600" aria-hidden="true">
+        <g fill="none">
+          <circle class="spark" style="--dx:-120px;--dy:-140px" cx="300" cy="250" r="9" fill="#f0b429"/>
+          <circle class="spark" style="--dx:130px;--dy:-120px" cx="300" cy="250" r="7" fill="#e4572e"/>
+          <circle class="spark" style="--dx:-60px;--dy:-190px" cx="300" cy="250" r="6" fill="#f0b429"/>
+          <circle class="spark" style="--dx:170px;--dy:-40px" cx="300" cy="250" r="8" fill="#f0b429"/>
+          <circle class="spark" style="--dx:-170px;--dy:-50px" cx="300" cy="250" r="6" fill="#e4572e"/>
+        </g>
+        <!-- 모루 -->
+        <path d="M150 270 H470 Q470 310 420 320 L390 330 V380 H430 V420 H170 V380 H210 V330 L190 320 Q130 300 150 270 Z" fill="#f5f0e6"/>
+        <rect x="150" y="262" width="320" height="16" rx="6" fill="#e4572e"/>
+        <!-- 망치 -->
+        <g class="hammer">
+          <rect x="300" y="110" width="200" height="22" rx="10" fill="#c8a37a" transform="rotate(0)"/>
+          <rect x="270" y="80" width="64" height="86" rx="10" fill="#9aa1bd"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ 1차시 도입 ═════════ -->
+<section class="slide section-title dark" data-notes="1차시 도입 — 작은 대장간을 열다">
+  <div class="tag"><b>1차시</b> 도입</div>
+  <h1>작은 대장간을<br>열다</h1>
+</section>
+
+<!-- 01 자비스 영상 -->
+<section class="slide" data-video="https://www.youtube.com/embed/O4AFfvocSBI?start=0&end=90&rel=0&autoplay=0"
+  data-notes="[화면] 《아이언맨》 토니 스타크·자비스 작업 장면 (처음~1:30)&#10;[발문] 토니 스타크는 자비스에게 무엇을 맡겼을까요? 반대로 토니가 직접 결정한 것은 무엇이었을까요? 이런 식으로 일하는 건 아직 영화 속 이야기일까요?">
+  <div class="tag"><b>01</b> 영화 속 자비스</div>
+  <div class="video-row">
+    <div class="video-box">
+      <div class="fallback">영상을 불러오는 중…<br><br>재생이 안 되면 youtube.com/watch?v=O4AFfvocSBI</div>
+    </div>
+    <div class="video-side">
+      <div class="q-card f">토니 스타크는 자비스에게 <b>무엇을 맡겼을까요?</b></div>
+      <div class="q-card f">토니가 <b>직접 결정한 것</b>은 무엇이었을까요?</div>
+      <div class="q-card f">이렇게 일하는 건 아직 <b>영화 속 이야기</b>일까요?</div>
+      <div class="small vid-note">《아이언맨》(2008) 토니 스타크 Mk.2 제작 장면 · 처음~1:30</div>
+      <a class="url-pill yt" href="https://www.youtube.com/watch?v=O4AFfvocSBI" target="_blank" rel="noopener">▶ 유튜브에서 열기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 01 정리 -->
+<section class="slide dark" data-notes="자비스와 똑같은 인공지능이 있다는 뜻은 아닙니다. 하지만 목표를 말하고, 작업을 맡기고, 그 결과를 확인해 다시 고치는 방식으로 일하는 사람은 이미 있습니다.">
+  <div class="tag"><b>01</b> 영화 속 자비스</div>
+  <div class="spacer"></div>
+  <p class="lead f" style="font-size:34px;margin-bottom:30px">자비스와 똑같은 인공지능이 있다는 뜻은 아닙니다. 하지만</p>
+  <div class="loop">
+    <span class="f cyc">🎯 목표를 말하고</span>
+    <span class="f cyc">🤝 작업을 맡기고</span>
+    <span class="f cyc go">🔍 확인해 다시 고치는</span>
+  </div>
+  <p class="big-quote f" style="margin-top:40px;font-size:60px">방식으로 일하는 사람은 <em>이미 있습니다.</em></p>
+  <div class="spacer"></div>
+</section>
+
+<!-- 02 챗봇 vs 에이전트 -->
+<section class="slide" data-notes="질문에 답하는 챗봇과, 목표를 받아 도구를 쓰고 결과물을 만드는 에이전트를 비교합니다.&#10;[발문] 챗봇에게는 보통 궁금한 것을 묻고 답을 얻습니다. 이번 영상에서는 AI에게 목표를 맡깁니다.">
+  <div class="tag"><b>02</b> 챗봇에서 에이전트로</div>
+  <h2>대화에서 <span style="color:var(--teal)">생산</span>으로</h2>
+  <div class="vs">
+    <div class="vs-col">
+      <h3>💬 챗봇 <small>묻고 답을 얻는다</small></h3>
+      <div class="bubble me f">조선 시대 한양은 어떤 도시였나요?</div>
+      <div class="bubble ai f">……라고 알려져 있어요.</div>
+      <div class="spacer"></div>
+      <div class="small f">→ 결과: <b>답변</b></div>
+    </div>
+    <div class="vs-col">
+      <h3>🛠️ 에이전트 <small>목표를 맡긴다</small></h3>
+      <div class="chain">
+        <div class="step-pill f"><i>1</i>목표를 받는다</div>
+        <div class="step-pill f"><i>2</i>도구를 써서 직접 만든다</div>
+        <div class="step-pill f"><i>3</i>작동하는지 확인한다</div>
+        <div class="step-pill out f"><i>✓</i>결과물이 나온다</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 시연 영상 -->
+<section class="slide dark" data-video="https://www.youtube.com/embed/-xg5NP1sj2Y?start=1543&end=1796&rel=0"
+  data-notes="[발문] 이번 영상에서는 AI에게 목표를 맡깁니다. AI가 도구를 써서 실제로 무엇을 만들고, 그 결과가 작동하는지 보세요.&#10;※ 에이전트 사례: MBC PD수첩 「AI 딜레마 1부 - 일자리 종말론」 25:43~29:56">
+  <div class="tag"><b>02</b> 에이전트 사례</div>
+  <div class="video-row">
+    <div class="video-box"><div class="fallback">youtube.com/watch?v=-xg5NP1sj2Y&amp;t=1543s</div></div>
+    <div class="video-side">
+      <div class="q-card">AI가 도구를 써서<br><b>실제로 무엇을 만드는지</b></div>
+      <div class="q-card">그 결과가 <b>작동하는지</b> 보세요.</div>
+      <div class="small vid-note">MBC PD수첩 「AI 딜레마 1부 - 일자리 종말론」 · 25:43~29:56</div>
+      <a class="url-pill yt" href="https://www.youtube.com/watch?v=-xg5NP1sj2Y&amp;t=1543s" target="_blank" rel="noopener">▶ 유튜브에서 열기</a>
+    </div>
+  </div>
+</section>
+
+<!-- 03 행랑채 (별도 HTML 자리) -->
+<section class="slide dark" id="hangrang" data-notes="[03] 후발주자의 실험 — 놀기 위해 만든 행랑채. 행랑채 소개와 작업물은 별도 HTML 문서로 연결합니다.">
+  <div class="tag"><b>03</b> 후발주자의 실험</div>
+  <div class="hold" id="hangrang-hold" style="border-style:solid;border-color:#39405e;background:#141a33">
+    <div class="ph">
+      <p style="font-size:22px;letter-spacing:.2em;color:var(--gold);margin-bottom:14px">HANGRANG · AI 경영 시뮬레이터</p>
+      <h3 style="font-size:96px;line-height:1.05">놀기 위해 만든 행랑채</h3>
+      <button class="hg-open" id="hg-open">▶ 행랑채 열기</button>
+      <p style="font-size:20px;margin-top:18px">① 놀기 위해 만든 게임 · ② 그런데 실제로 일한다 · ③ 그래서 만든 것들 &nbsp;|&nbsp; Esc로 돌아오기</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 정리 -->
+<section class="slide ember" data-notes="적어도 컴퓨터 속의 실체들은 이제 상상하면 얼마든지 만들어 볼 수 있는 시대가 됐습니다.">
+  <div class="tag"><b>03</b></div>
+  <div class="spacer"></div>
+  <p class="big-quote" style="font-size:78px">적어도 컴퓨터 속의 실체들은<br>이제 <em style="color:var(--ink)">상상하면</em><br>얼마든지 만들어 볼 수 있는<br>시대가 됐습니다.</p>
+  <div class="spacer"></div>
+</section>
+
+<!-- 04 자비스 다루기 -->
+<section class="slide" data-notes="오늘 여러분이 해 볼 것은 바로 자비스를 다루어 보는 일입니다. 토니 스타크처럼 무엇을 만들지 정하고, 필요한 것을 알아보고, AI에게 작업을 맡겨 보세요. 나온 결과가 우리가 생각한 것과 맞는지 판단하고, 필요하면 다시 고쳐 달라고 하는 것도 여러분의 일입니다.">
+  <div class="tag"><b>04</b> 오늘 여러분이 해 볼 일</div>
+  <h2>오늘은 여러분이 <span style="color:var(--ember)">자비스를 다룰</span> 차례</h2>
+  <div class="flow">
+    <div class="node f"><div class="ico">💡</div><h4>정하기</h4><p>무엇을 만들지<br>정한다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node f"><div class="ico">🔎</div><h4>알아보기</h4><p>필요한 것을<br>알아본다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node cool f"><div class="ico">🤖</div><h4>맡기기</h4><p>AI에게 작업을<br>맡긴다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node hot f"><div class="ico">✅</div><h4>판단·고치기</h4><p>생각과 맞는지 판단하고<br>필요하면 다시 고쳐 달라고 한다</p></div>
+  </div>
+</section>
+
+<!-- 05 작업장 -->
+<section class="slide" data-notes="여러분이 각자 AI 서비스에 가입하거나 유료 모델을 결제할 필요는 없습니다. 여러분의 기기는 지시를 내리고 결과를 확인하는 데 쓰고, 실제 제작은 선생님이 준비한 노트북의 작업 환경에서 이뤄집니다. 오늘 쓸 AI 모델과 계정도 선생님이 준비했습니다.">
+  <div class="tag"><b>05</b> 선생님이 가져온 작업장</div>
+  <h2>지시는 여러분 기기에서, 제작은 작업장에서</h2>
+  <div class="pipe">
+    <div class="track"></div>
+    <div class="dot"></div>
+    <div class="stops">
+      <div class="stop"><div class="ico">📱</div><h4>학생 기기</h4><p>지시를 내리고<br>결과를 확인</p></div>
+      <div class="stop"><div class="ico">📌</div><h4>패들렛</h4><p>지시와 자료를<br>남기는 곳</p></div>
+      <div class="stop"><div class="ico">💻</div><h4>교사 노트북</h4><p>에이전트가 결과물을<br>만드는 작업장</p></div>
+      <div class="stop"><div class="ico">🌐</div><h4>HTML 결과물</h4><p>모둠별 고정 링크로<br>실행·공유</p></div>
+    </div>
+  </div>
+  <div class="notice f" style="margin-top:36px">💳 각자 AI 서비스에 가입하거나 유료 모델을 결제할 필요는 <b>없습니다.</b> 제작용 모델과 계정은 선생님이 준비했습니다.</div>
+</section>
+
+<!-- 05 정리 -->
+<section class="slide dark" data-notes="선생님이 가져온 건 작은 대장간과 여러분이 쓸 망치 하나 정도입니다. 그 망치로 무엇을 만들지는 여러분에게 달려 있습니다.">
+  <div class="tag"><b>05</b> 작은 대장간과 망치 하나</div>
+  <div class="spacer"></div>
+  <p class="big-quote">선생님이 가져온 건 <em>작은 대장간</em>과<br>여러분이 쓸 <em>망치 하나</em> 정도입니다.</p>
+  <p class="lead f" style="margin-top:40px;font-size:38px">그 망치로 무엇을 만들지는 <b style="color:var(--paper)">여러분에게 달려 있습니다.</b></p>
+  <div class="spacer"></div>
+</section>
+
+<!-- ═════════ 1차시 전개 ═════════ -->
+<section class="slide section-title" data-notes="1차시 전개 — 무엇을 만들어 볼까?">
+  <div class="tag"><b>1차시</b> 전개</div>
+  <h1>무엇을<br>만들어 볼까?</h1>
+  <p class="lead">자유롭게 고른 역사 주제를 탐구하고, AI를 활용하여<br><b>역사 해설 콘텐츠</b> 또는 <b>역사 체험 콘텐츠</b>를 기획합니다.</p>
+</section>
+
+<!-- 06 상상 -->
+<section class="slide" data-notes="예시는 지정 과제가 아닙니다. 자기 관심사에서 역사 주제를 떠올리도록 구체적인 장면을 보여 줍니다.&#10;· 인물·사건은 한 가지 평가로 단정하지 않고, 근거가 되는 사료와 의견을 구분하도록 안내합니다.&#10;· 주제는 모둠이 자유롭게 정합니다(시대·지역 제한 없음).">
+  <div class="tag"><b>06</b> 재미있는 상상에서 탐구 시작하기</div>
+  <h2>만약에…?</h2>
+  <div class="ideas">
+    <div class="idea f pop" style="--c:#e4572e"><div class="emo">🏯</div><h4>조선 시대 사람이 오늘 우리 교실에 온다면?</h4><p>무엇이 가장 낯설고, 무엇이 비슷할까? 변한 것과 그대로인 것은?</p></div>
+    <div class="idea f pop" style="--c:#f0b429"><div class="emo">🗺️</div><h4>우리 동네에 남은 옛 이야기는?</h4><p>유적·지명·옛 길을 찾아 나만의 역사 지도를 만든다면</p></div>
+    <div class="idea f pop" style="--c:#1d8a83"><div class="emo">📰</div><h4>그날의 신문 1면을 만든다면?</h4><p>한 사건을 당시 사람들의 시선으로 전한다면, 무엇을 크게 싣고 무엇을 숨겼을까?</p></div>
+    <div class="idea f pop" style="--c:#5b6cd6"><div class="emo">🎮</div><h4>역사 속 인물이 주인공인 게임을 만든다면?</h4><p>선택에 따라 달라지는 결과. 실제 역사에서는 어떻게 되었을까?</p></div>
+    <div class="idea f pop" style="--c:#c2448a"><div class="emo">🕰️</div><h4>같은 사건, 다른 기록이 있다면?</h4><p>두 사료가 다르게 말할 때, 우리는 무엇을 근거로 판단할까?</p></div>
+  </div>
+  <div class="notice f">📎 예시는 <b>지정 과제가 아닙니다.</b> 여러분의 관심사에서 새로운 상황을 떠올려 보세요.</div>
+</section>
+
+<!-- 06 사실 vs 상상 -->
+<section class="slide" data-notes="상상한 장면과 실제로 확인한 역사적 사실을 구분합니다. 상상한 장면을 그럴듯하게 만들기 위해 무엇을 더 알아야 하는지 묻습니다.">
+  <div class="tag"><b>06</b> 상상과 사실 구분하기</div>
+  <h2>상상을 그럴듯하게 만들려면?</h2>
+  <div class="two-q">
+    <div class="qbox f"><h4>🎭 상상한 장면</h4><p>우리가 상상해서 만든 상황.<br>재미있고 자유롭게.</p></div>
+    <div class="qbox f"><h4 style="color:var(--teal)">📚 확인한 사실</h4><p>실제로 조사해서 확인한 역사적 사실.<br>출처를 찾아 확인하기.</p></div>
+  </div>
+  <div class="notice f" style="margin-top:34px;font-size:30px">❓ 상상한 장면을 그럴듯하게 만들려면 <b>무엇을 더 알아야 할까요?</b></div>
+</section>
+
+<!-- 07 HTML 그릇 -->
+<section class="slide" data-notes="결과물은 단일 HTML로 실행하고 공유합니다. 게임, 애니메이션, 지도, 시뮬레이션은 가능한 예일 뿐이며, 주제의 구체적인 내용과 표현 방식은 모둠이 결정합니다.">
+  <div class="tag"><b>07</b> HTML은 공용 그릇</div>
+  <h2>결과물은 <span style="color:var(--ember)">HTML 한 편</span>으로</h2>
+  <div class="loop" style="margin-top:20px">
+    <span class="f">🎮 게임</span><span class="f">🎞️ 애니메이션</span><span class="f">🗺️ 지도</span><span class="f">🧪 시뮬레이션</span><span class="f" style="background:transparent;border:3px dashed var(--line)">… 무엇이든</span>
+  </div>
+  <p class="lead f" style="margin-top:30px">가능한 예일 뿐입니다. 주제의 구체적인 내용과 표현 방식은 <b>모둠이 결정</b>합니다.</p>
+  <div class="spacer"></div>
+  <p class="big-quote f" style="font-size:54px">그릇은 선생님이 준비했습니다.<br><span style="color:var(--ember)">무엇으로 채울지는 여러분이 결정하세요.</span></p>
+</section>
+
+<!-- 08 시행착오 -->
+<section class="slide ember" data-notes="하다가 막히는 부분도 있을 겁니다. 다시 지시하거나, 다른 방법을 찾거나, 처음 계획을 바꿔야 할 수도 있죠. 그것까지가 여러분이 오늘 해 볼 경험입니다.">
+  <div class="tag"><b>08</b> 시행착오까지가 오늘의 경험</div>
+  <div class="spacer"></div>
+  <p class="lead" style="font-size:36px;color:#fff">하다가 막히는 부분도 있을 겁니다.</p>
+  <div class="loop" style="margin:34px 0">
+    <span class="f" style="color:var(--ink)">🔁 다시 지시하기</span>
+    <span class="f" style="color:var(--ink)">🧭 다른 방법 찾기</span>
+    <span class="f" style="color:var(--ink)">✏️ 계획 바꾸기</span>
+  </div>
+  <p class="big-quote f" style="font-size:66px">그것까지가 여러분이<br>오늘 해 볼 <em style="color:var(--ink)">경험</em>입니다.</p>
+  <div class="spacer"></div>
+</section>
+
+<!-- 역할 -->
+<section class="slide" data-notes="AI(에이전트)가 만들어 주는 결과물을 우리는 '설계'하고 '검수'합니다. (패들렛 안내 열 '오늘 우리의 역할')">
+  <div class="tag"><b>역할</b> 오늘 우리의 역할</div>
+  <h2>우리는 <span style="color:var(--ember)">설계자</span> + <span style="color:var(--teal)">검수자</span></h2>
+  <div class="flow">
+    <div class="node hot f"><div class="ico">📝</div><h4>① 설계</h4><p>무엇을, 왜, 어떤 순서로<br>만들지 정해 설계서를 올린다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node cool f"><div class="ico">🤖</div><h4>② 제작</h4><p>AI 에이전트가<br>설계서를 읽고 만든다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node hot f"><div class="ico">🔍</div><h4>③ 검수</h4><p>시안이 콘티와 같은지 비교하고<br>고칠 점을 댓글로 남긴다</p></div>
+    <div class="arrow f">→</div>
+    <div class="node f"><div class="ico">🎤</div><h4>④ 발표</h4><p>확정 후<br>발표</p></div>
+  </div>
+</section>
+
+<!-- ═════════ 1차시 모둠 활동 ═════════ -->
+<section class="slide section-title dark" data-notes="1차시 모둠 활동 — 화이트보드에서 설계 지시서까지">
+  <div class="tag"><b>1차시</b> 모둠 활동</div>
+  <h1>화이트보드에서<br>설계 지시서까지</h1>
+</section>
+
+<!-- 09 QR 화면 -->
+<section class="slide" data-notes="패들렛 QR을 학생 기기로 엽니다. 자기 모둠의 열을 찾아 연결된 작업장에 들어갑니다.">
+  <div class="tag"><b>09</b> 작업장에 들어가기</div>
+  <div class="link-hero">
+    <div class="qr-big"><div class="qr" data-qr-link="SHELF"></div></div>
+    <div>
+      <h2 style="font-size:76px;margin-bottom:20px">QR을 찍어<br>패들렛을 여세요</h2>
+      <p class="lead">메인 패들렛 — <span data-label="CLASS"></span>반 역사 탐구 수업</p>
+      <a class="url-pill" data-link="SHELF" target="_blank" rel="noopener"><span data-label="SHELFTXT"></span></a>
+      <div class="loop" style="margin-top:34px">
+        <span style="font-size:24px;padding:14px 22px">📌 안내</span>
+        <span style="font-size:24px;padding:14px 22px">📝 설계서 올리기</span>
+        <span style="font-size:24px;padding:14px 22px">🧱 모둠 작업판</span>
+        <span style="font-size:24px;padding:14px 22px">🌐 결과물 링크</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 사용법 애니메이션 -->
+<section class="slide" data-notes="사용법: QR → 메인 패들렛 → 내 모둠 열 → 작업판 링크 → 작업판(화이트보드)에 아이디어와 조사 자료를 남긴다.">
+  <div class="tag"><b>09</b> 사용법 — 작업판 들어가기</div>
+  <div class="demo-wrap">
+    <ol class="demo-steps" data-for="d-enter">
+      <li><i>1</i><span>QR을 찍어 메인 패들렛을 연다</span></li>
+      <li><i>2</i><span>내 모둠 열을 찾는다</span></li>
+      <li><i>3</i><span>열 안의 ‘작업판’ 링크를 누른다</span></li>
+      <li><i>4</i><span>작업판에 아이디어와 조사 자료를 남긴다</span></li>
+    </ol>
+    <div class="screen demo" id="d-enter" data-steps="4" data-step="1">
+      <div class="bar"><span></span><span></span><span></span><div class="addr"><span data-label="SHELFTXT"></span></div></div>
+      <div class="layer l-scan"><div class="scan"><div class="phone"><div class="view"><div class="frame"><div class="mini-qr"></div></div><div class="line"></div><div class="ok">패들렛 열기 ↗</div></div></div></div></div>
+      <div class="layer l-board">
+        <div class="board">
+          <div class="btitle"><span data-label="CLASS"></span>반 역사 탐구 수업</div>
+          <div class="cols">
+            <div class="col"><h5>📌 안내</h5><div class="pcard blue"><b>오늘 우리의 역할</b>설계자 + 검수자</div><div class="pcard green"><b>[양식] 설계서</b></div><div class="pcard orange"><b>[양식] 검수 기록</b></div></div>
+            <div class="col c-1"><h5>1모둠</h5><div class="pcard k-wb"><b>🧱 작업판</b>아이디어·자료</div><div class="pcard"><b>🌐 결과물</b>team1/</div></div>
+            <div class="col"><h5>2모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+            <div class="col"><h5>3모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+            <div class="col"><h5>4모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+            <div class="col"><h5>5모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+            <div class="col"><h5>6모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer l-wb">
+        <div class="wb">
+          <div class="wbt">1모둠 작업판</div>
+          <div class="sticky y" style="left:60px;top:70px;--r:-3deg">💡 아이디어<br>우리 동네 역사 지도?</div>
+          <div class="sticky p" style="left:270px;top:110px;--r:2deg">🔎 조사<br>옛 지도에서 길과 장터 찾기</div>
+          <div class="sticky b" style="left:500px;top:60px;--r:-2deg">🖼️ AI로 만든<br>장면 이미지</div>
+          <div class="sticky g" style="left:160px;top:290px;--r:3deg">🎬 콘티<br>1) 옛 지도 2) 옛길 3) …</div>
+          <div class="sticky y" style="left:430px;top:300px;--r:-4deg">❓ 더 알아볼 것</div>
+        </div>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 09 모둠 작업판 링크 -->
+<section class="slide" data-notes="모둠별 작업판(화이트보드) 링크. 메인 패들렛 자기 모둠 열에서도 들어갈 수 있습니다.">
+  <div class="tag"><b>09</b> 모둠 작업판</div>
+  <h2>우리 모둠 작업판 <span class="small" style="font-family:var(--body);font-size:26px">아이디어·조사 자료·콘티를 남기는 곳</span></h2>
+  <div class="grid6">
+    <a class="team-card" data-link="WS1" target="_blank" rel="noopener"><h4>1모둠</h4><div class="qr" data-qr-link="WS1"></div><span class="open">작업판 열기 ↗</span></a>
+    <a class="team-card" data-link="WS2" target="_blank" rel="noopener"><h4>2모둠</h4><div class="qr" data-qr-link="WS2"></div><span class="open">작업판 열기 ↗</span></a>
+    <a class="team-card" data-link="WS3" target="_blank" rel="noopener"><h4>3모둠</h4><div class="qr" data-qr-link="WS3"></div><span class="open">작업판 열기 ↗</span></a>
+    <a class="team-card" data-link="WS4" target="_blank" rel="noopener"><h4>4모둠</h4><div class="qr" data-qr-link="WS4"></div><span class="open">작업판 열기 ↗</span></a>
+    <a class="team-card" data-link="WS5" target="_blank" rel="noopener"><h4>5모둠</h4><div class="qr" data-qr-link="WS5"></div><span class="open">작업판 열기 ↗</span></a>
+    <a class="team-card" data-link="WS6" target="_blank" rel="noopener"><h4>6모둠</h4><div class="qr" data-qr-link="WS6"></div><span class="open">작업판 열기 ↗</span></a>
+  </div>
+</section>
+
+<!-- 09 도구 세 가지 -->
+<section class="slide" data-notes="개인 AI 비서: 각자 이용할 수 있는 GPT·제미나이 등을 검색과 설계에 씁니다. 다른 도구를 쓰기 어렵다면 뤼튼 등 이용 가능한 도구를 활용합니다. 동일한 도구, 새 계정, 유료 모델을 요구하지 않습니다.&#10;모둠 제작 에이전트는 개인 비서와 별개입니다.">
+  <div class="tag"><b>09</b> 오늘 쓰는 도구</div>
+  <h2>무엇으로, 어디서 일할까?</h2>
+  <div class="three">
+    <div class="tool f"><div class="ico">🧭</div><h4>개인 AI 비서</h4><p>각자 쓸 수 있는 GPT·제미나이 등으로 <b>검색과 설계</b>. 어렵다면 뤼튼 등 이용 가능한 도구.</p><span class="chip">새 계정·유료 모델 필요 없음</span></div>
+    <div class="tool f"><div class="ico">🧱</div><h4>모둠 작업판</h4><p>패들렛 내 모둠 열에서 들어가는 화이트보드. <b>아이디어와 조사 자료</b>를 모은다.</p><span class="chip">모둠 공동 작업</span></div>
+    <div class="tool hot f"><div class="ico">🤖</div><h4>모둠 제작 에이전트</h4><p>개인 비서와 별개. 모둠이 합의한 <b>설계 지시서</b>를 받으면 콘텐츠를 구현한다.</p><span class="chip">교사 노트북 작업장</span></div>
+  </div>
+</section>
+
+<!-- 10 탐구와 설계 -->
+<section class="slide" data-notes="각자 제안한 아이디어를 화이트보드에 모읍니다. 필요한 시대 배경과 사실을 조사하고, 콘티를 짜거나 AI로 장면과 이미지를 만들어 보며 구상을 구체화합니다. 조사·콘티·이미지 작업은 필요에 따라 오가며 진행합니다.">
+  <div class="tag"><b>10</b> 탐구와 설계</div>
+  <h2>모으고, 조사하고, 구체화하기</h2>
+  <div class="loop" style="margin-top:10px">
+    <span class="f">💡 아이디어 모으기</span>
+    <span class="f cyc">🔎 시대 배경·사실 조사</span>
+    <span class="f cyc">🎬 콘티 짜기</span>
+    <span class="f cyc">🖼️ AI로 장면·이미지 만들기</span>
+  </div>
+  <p class="small f" style="margin-top:16px;font-size:24px">↻ 조사·콘티·이미지 작업은 필요에 따라 오가며 진행합니다.</p>
+  <div class="two-q">
+    <div class="qbox f"><h4>무엇을 만들까?</h4><p>작품의 주제, 관객에게 전하려는 역사적 의미·질문, 해설 또는 체험 아이디어</p></div>
+    <div class="qbox f"><h4 style="color:var(--teal)">어떻게 보여 줄까?</h4><p>핵심 장면·화면·기능, 참고할 콘티·이미지·조사 자료</p></div>
+  </div>
+</section>
+
+<!-- 10 설계서 올리기 애니메이션 -->
+<section class="slide" data-notes="모둠에서 선택하고 보완한 내용을 하나의 제작 지시서로 정리해 패들렛에 올립니다. 형식보다 제작 에이전트가 의도를 이해할 수 있는지가 중요합니다. (설계서 양식은 패들렛 안내 열)">
+  <div class="tag"><b>10</b> 사용법 — 설계서 올리기</div>
+  <div class="demo-wrap">
+    <ol class="demo-steps" data-for="d-post">
+      <li><i>1</i><span>메인 패들렛 <b>내 모둠 열</b>의 ＋를 누른다</span></li>
+      <li><i>2</i><span>안내 열의 <b>설계서 양식</b>을 따라 쓴다</span></li>
+      <li><i>3</i><span>콘티와 손그림·메모 사진을 붙인다</span></li>
+      <li><i>4</i><span>게시! 모둠당 <b>설계서 1건</b></span></li>
+    </ol>
+    <div class="screen demo" id="d-post" data-steps="4" data-step="1">
+      <div class="bar"><span></span><span></span><span></span><div class="addr"><span data-label="SHELFTXT"></span></div></div>
+      <div class="layer l-board">
+        <div class="board">
+          <div class="btitle"><span data-label="CLASS"></span>반 역사 탐구 수업</div>
+          <div class="cols">
+            <div class="col"><h5>📌 안내</h5><div class="pcard green"><b>[양식] 설계서</b></div><div class="pcard orange"><b>[양식] 검수 기록</b></div></div>
+            <div class="col c-1"><h5>1모둠</h5><div class="pcard new"><b>📝 [1모둠] 설계서</b>상태: 제출</div><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div><div class="addbtn">＋</div></div>
+            <div class="col"><h5>2모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="addbtn">＋</div></div>
+            <div class="col"><h5>3모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="addbtn">＋</div></div>
+            <div class="col"><h5>4모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="addbtn">＋</div></div>
+            <div class="col"><h5>5모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="addbtn">＋</div></div>
+            <div class="col"><h5>6모둠</h5><div class="pcard"><b>🧱 작업판</b></div><div class="addbtn">＋</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer l-board" style="pointer-events:none"><div class="dim"></div>
+        <div class="composer">
+          <div class="ttl">[1모둠] 설계서</div>
+          <div class="ln"><b>모둠 번호:</b> 1모둠</div>
+          <div class="ln"><b>탐구 주제:</b> 어떤 시대·어떤 사건·인물?</div>
+          <div class="ln"><b>만들 것:</b> 역사 해설 콘텐츠 / 역사 체험 콘텐츠</div>
+          <div class="ln"><b>기획 방향:</b> 누구에게 어떤 역사 질문을 전할까?</div>
+          <div class="ln"><b>장면 순서(콘티):</b> 1) … 2) … 3) … 4) …</div>
+          <div class="ln"><b>자료와 출처:</b> 옛 지도·사진의 이름과 출처</div>
+          <div class="ln"><b>스냅샷:</b> 손그림·메모 사진 첨부</div>
+          <div class="ln"><b>상태:</b> 제출</div>
+          <div class="att">📷 콘티_손그림.jpg</div>
+          <div class="post-btn">게시</div>
+        </div>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- 10 설계서 양식 -->
+<section class="slide" data-notes="형식보다 제작 에이전트가 의도를 이해할 수 있는지가 중요합니다.">
+  <div class="tag"><b>10</b> 설계서 양식</div>
+  <h2>에이전트가 <span style="color:var(--ember)">의도를 이해할 수 있게</span></h2>
+  <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:40px;flex:1">
+    <div class="qbox" style="font-size:27px;line-height:1.95">
+      <div><b>모둠 번호</b></div>
+      <div><b>탐구 주제</b> <span class="small">어떤 시대·어떤 사건·인물?</span></div>
+      <div><b>만들 것</b> <span class="small">역사 해설 콘텐츠 / 역사 체험 콘텐츠</span></div>
+      <div><b>기획 방향</b> <span class="small">누구에게 어떤 역사 질문을 전할까?</span></div>
+      <div><b>장면 순서(콘티)</b> <span class="small">1) 2) 3) 4)</span></div>
+      <div><b>자료와 출처</b> <span class="small">어느 자료에서 확인했나요?</span></div>
+      <div><b>스냅샷</b> <span class="small">손그림·메모 사진 첨부</span></div>
+      <div><b>상태</b> <span class="small">기획 중 / 제출 / 제작 중 / 시안 확인 / 완성</span></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:20px;justify-content:center">
+      <div class="q-card">형식보다 중요한 건<br><b>제작 에이전트가 의도를 이해할 수 있는지</b></div>
+      <div class="q-card" style="border-left-color:var(--teal)">설계서는 <b>내 모둠 열에 1건</b>.<br>양식은 패들렛 📌 안내 열에 있어요.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 중간 점검 -->
+<section class="slide dark" data-notes="1차시 종료는 제출 마감이 아니라 중간 점검입니다. 설계가 끝난 모둠은 먼저 제작을 의뢰할 수 있고, 설계 중인 모둠은 2차시에도 그대로 이어 갑니다. 모든 모둠이 같은 단계에 도달할 필요는 없습니다.">
+  <div class="tag"><b>11</b> 1차시 마무리는 중간 점검</div>
+  <h2>마감이 아니라 <span style="color:var(--gold)">중간 점검</span></h2>
+  <div class="checks" style="color:var(--ink)">
+    <div class="f"><i>?</i>무엇을 만들고 있나요?</div>
+    <div class="f"><i>?</i>어디까지 했고 어디서 막혔나요?</div>
+    <div class="f"><i>?</i>다음에 무엇부터 하면 되나요?</div>
+  </div>
+  <p class="lead f" style="margin-top:30px">설계가 끝난 모둠은 먼저 제작 의뢰 · 설계 중인 모둠은 2차시에 이어서.<br>모든 모둠이 같은 단계에 도달할 필요는 없습니다.</p>
+</section>
+
+<!-- ═════════ 2차시 ═════════ -->
+<section class="slide section-title ember" data-notes="2차시 — 작업장 가동부터 작품 소개까지">
+  <div class="tag"><b>2차시</b></div>
+  <h1>작업장 가동부터<br>작품 소개까지</h1>
+</section>
+
+<!-- 12 제작 의뢰 -->
+<section class="slide" data-notes="모둠이 완성한 설계 지시서를 패들렛에 게시하면, 교사는 해당 모둠의 제작 에이전트에 설계서 원문을 그대로 전달해 제작을 시작합니다.&#10;교실 대형 화면에 작업 현황을 띄웁니다.">
+  <div class="tag"><b>12</b> 설계가 끝난 모둠부터 제작 의뢰</div>
+  <h2>설계서가 올라가면, 작업장이 움직입니다</h2>
+  <div class="pipe">
+    <div class="track"></div>
+    <div class="dot"></div>
+    <div class="stops">
+      <div class="stop"><div class="ico">📝</div><h4>설계서 게시</h4><p>모둠 열에<br>설계 지시서 게시</p></div>
+      <div class="stop"><div class="ico">🎙️</div><h4>교사 전달</h4><p>설계서 원문을<br>제작 에이전트에 전달</p></div>
+      <div class="stop"><div class="ico">🤖</div><h4>에이전트 제작</h4><p>작업 현황 화면에서<br>작업 모습 확인</p></div>
+      <div class="stop"><div class="ico">🌐</div><h4>결과물 납품</h4><p>모둠별 고정 링크<br>team1~6</p></div>
+    </div>
+  </div>
+  <div class="notice f" style="margin-top:34px">⏳ 한 모둠이 제작에 들어가도 <b>다른 모둠은 설계를 계속</b>할 수 있습니다.</div>
+</section>
+
+<!-- 13 결과물 링크 화면 -->
+<section class="slide dark" data-notes="제작된 모둠은 결과물 링크를 열어 단일 HTML을 직접 실행합니다.">
+  <div class="tag"><b>13</b> 결과물 확인</div>
+  <h2 style="color:var(--paper)">우리 모둠 결과물 열기</h2>
+  <div class="grid6">
+    <a class="team-card res" data-link="RES1" target="_blank" rel="noopener"><h4>1모둠</h4><div class="qr" data-qr-link="RES1"></div><span class="open">결과물 ↗</span></a>
+    <a class="team-card res" data-link="RES2" target="_blank" rel="noopener"><h4>2모둠</h4><div class="qr" data-qr-link="RES2"></div><span class="open">결과물 ↗</span></a>
+    <a class="team-card res" data-link="RES3" target="_blank" rel="noopener"><h4>3모둠</h4><div class="qr" data-qr-link="RES3"></div><span class="open">결과물 ↗</span></a>
+    <a class="team-card res" data-link="RES4" target="_blank" rel="noopener"><h4>4모둠</h4><div class="qr" data-qr-link="RES4"></div><span class="open">결과물 ↗</span></a>
+    <a class="team-card res" data-link="RES5" target="_blank" rel="noopener"><h4>5모둠</h4><div class="qr" data-qr-link="RES5"></div><span class="open">결과물 ↗</span></a>
+    <a class="team-card res" data-link="RES6" target="_blank" rel="noopener"><h4>6모둠</h4><div class="qr" data-qr-link="RES6"></div><span class="open">결과물 ↗</span></a>
+  </div>
+  <p class="small" style="margin-top:26px;font-size:22px">메인 패들렛 내 모둠 열의 ‘결과물’ 게시물에서도 같은 주소를 열 수 있어요.</p>
+</section>
+
+<!-- 13 확인할 것 -->
+<section class="slide" data-notes="처음 의도와 맞는지, 역사 설명이 정확한지, 기능이 작동하는지 확인합니다. 시간이 부족하면 꼭 필요한 부분과 이번에는 덜어 낼 부분을 모둠이 직접 판단합니다.">
+  <div class="tag"><b>13</b> 실행하고 확인하고 다시 지시하기</div>
+  <h2>직접 실행해 보고 확인하기</h2>
+  <div class="checks">
+    <div class="f"><i>1</i>처음 의도와 맞나요?</div>
+    <div class="f"><i>2</i>역사 설명이 정확한가요? (근거·출처)</div>
+    <div class="f"><i>3</i>기능이 작동하나요?</div>
+  </div>
+  <div class="notice f">⏱️ 시간이 부족하면 <b>꼭 필요한 부분</b>과 <b>이번에는 덜어 낼 부분</b>을 모둠이 직접 판단하세요.</div>
+</section>
+
+<!-- 13 검수 기록 애니메이션 -->
+<section class="slide" data-notes="수정할 부분은 패들렛에 정리해 다시 의뢰합니다. 검수 기록 양식: 1. 콘티와 같은 점 2. 콘티와 다른 점 3. 고쳐 달라고 할 것(구체적으로, 최대 1회) 4. 확정해도 될까?">
+  <div class="tag"><b>13</b> 사용법 — 검수 기록 남기기</div>
+  <div class="demo-wrap">
+    <ol class="demo-steps" data-for="d-review">
+      <li><i>1</i><span>결과물 링크를 열어 직접 실행한다</span></li>
+      <li><i>2</i><span>콘티와 시안을 나란히 비교한다</span></li>
+      <li><i>3</i><span>우리 <b>설계서 게시물에 댓글</b>로 검수 기록</span></li>
+      <li><i>4</i><span>고칠 점은 구체적으로, <b>최대 1회</b> → 확정</span></li>
+    </ol>
+    <div class="screen demo" id="d-review" data-steps="4" data-step="1">
+      <div class="bar"><span></span><span></span><span></span><div class="addr"><span data-label="RESTXT1"></span></div></div>
+      <div class="layer l-site"><div class="site"><div><h6>우리 동네 옛길 지도</h6><p>역사 체험 콘텐츠 시안</p><div class="btns"><span>▶ 시작</span><span>장면 2</span><span>장면 3</span></div></div></div></div>
+      <div class="layer l-cmp">
+        <div class="compare">
+          <div class="conti"><h6>🎬 우리 콘티</h6>
+            <div class="cmp-row">1) 옛 지도 살펴보기</div><div class="cmp-row">2) 옛길과 장터 찾기</div><div class="cmp-row">3) 길과 장터가 생긴 이유</div><div class="cmp-row">4) 오늘 지도와 비교</div>
+          </div>
+          <div class="draft"><h6>🌐 시안</h6>
+            <div class="cmp-row">1) 옛 지도 살펴보기 <span class="mk ok">✓</span></div><div class="cmp-row">2) 옛길과 장터 찾기 <span class="mk ok">✓</span></div><div class="cmp-row">3) 길과 장터의 이유 없음 <span class="mk no">✗</span></div><div class="cmp-row">4) 오늘 지도와 비교 <span class="mk ok">✓</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="layer l-board">
+        <div class="board">
+          <div class="btitle"><span data-label="CLASS"></span>반 역사 탐구 수업</div>
+          <div class="cols" style="grid-template-columns:1.6fr repeat(3,1fr)">
+            <div class="col" style="background:rgba(228,87,46,.12)"><h5>1모둠</h5><div class="pcard k-plan"><b>📝 [1모둠] 설계서</b>상태: 시안 확인<br>💬 댓글 1</div><div class="pcard"><b>🧱 작업판</b></div><div class="pcard"><b>🌐 결과물</b></div></div>
+            <div class="col"><h5>2모둠</h5></div><div class="col"><h5>3모둠</h5></div><div class="col"><h5>4모둠</h5></div>
+          </div>
+        </div>
+        <div class="comment-box">
+          <div class="who">💬 1모둠 · 검수 기록</div>
+          <div class="ln">1. 콘티와 같은 점: 1·2·4번 장면</div>
+          <div class="ln">2. 콘티와 다른 점: 3번 원인 설명이 빠짐</div>
+          <div class="ln">3. 고쳐 달라고 할 것: 3번에 길과 장터가 생긴 이유 추가</div>
+          <div class="ln">4. 확정해도 될까? 아니오 → 수정 후 확정</div>
+        </div>
+        <div class="badge-ok">✓ 수정 요청 접수</div>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M3 2l7 19 2.5-7.5L20 11z" fill="#fff" stroke="#111" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- 14 작품 소개 -->
+<section class="slide" data-notes="먼저 끝난 모둠부터 별도 발표 자료 없이 HTML을 실행해 보여 줍니다. 구현하지 못한 부분도 이야기할 수 있습니다. 소개가 이어지는 동안 다른 모둠은 설계·제작·수정을 계속할 수 있습니다.">
+  <div class="tag"><b>14</b> 완료된 모둠부터 짧게 소개</div>
+  <h2>발표 자료 없이, <span style="color:var(--ember)">HTML을 실행</span>하며</h2>
+  <div class="three">
+    <div class="tool f"><div class="ico">💭</div><h4>어떤 질문에서<br>출발했나요?</h4></div>
+    <div class="tool f"><div class="ico">🌏</div><h4>어떤 역사적 사실을<br>담았나요?</h4></div>
+    <div class="tool hot f"><div class="ico">🔧</div><h4>만들면서 무엇을<br>바꿨나요?</h4><p>구현하지 못한 부분도 이야기할 수 있어요.</p></div>
+  </div>
+</section>
+
+<!-- 마무리 -->
+<section class="slide dark" data-notes="짧은 작품 소개로 2차시를 마무리합니다.">
+  <div class="spacer"></div>
+  <p class="big-quote" style="font-size:74px">그 망치로<br><em>무엇을 만들었나요?</em></p>
+  <p class="lead" style="margin-top:30px">AI 활용 역사 탐구 · 3학년 <span data-label="CLASS"></span>반</p>
+  <div class="spacer"></div>
+</section>
+
+<div id="chrome"><span>AI 활용 역사 탐구 · <span data-label="CLASS"></span>반</span><span id="counter"></span></div>
+<div id="progress"></div>
+</div></div>
+
+<button class="nav-btn" id="prev" aria-label="이전">‹</button>
+<button class="nav-btn" id="next" aria-label="다음">›</button>
+<div id="help">← → 넘기기 · F 전체 화면 · N 발표자 메모</div>
+<div id="notes"><h6>발표자 메모</h6><div id="notes-body"></div></div>
+
+<main id="class-picker" aria-labelledby="class-picker-title">
+  <div class="class-selection">
+    <h1 id="class-picker-title">AI 활용 역사 탐구</h1>
+    <p id="class-picker-prompt">수업에 참여하는 3학년 반을 선택하세요.</p>
+    <nav class="class-options" aria-label="반 선택">
+      <a href="?class=1">1반</a><a href="?class=2">2반</a><a href="?class=3">3반</a>
+      <a href="?class=4">4반</a><a href="?class=5">5반</a><a href="?class=6">6반</a><a href="?class=7">7반</a>
+    </nav>
+    <noscript><p>교안을 열려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+  </div>
+</main>
+<script id="lesson-data" type="application/json">
+{
+  "1": {
+    "shelf": "https://padlet.com/naetoms1/1-s0267nfol3dg1so63trc",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/1-1-s0267naa98kbvd4fvo5m",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/1-2-s0267nb8ebw1pmr1qfrk",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/1-3-s0267nbo4h9su0ji2luk",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/1-4-s0267nbwcrpk9000on1m",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/1-5-s0267nblg6wthi43ruu3",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/1-6-s0267nbiyxrcus0ls9ny",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class1/team6/"
+      }
+    }
+  },
+  "2": {
+    "shelf": "https://padlet.com/naetoms1/2-s0267nfbde0ryguqubed",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/2-1-s0267nbl05rbzdhxp84r",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/2-2-s0267nbma1g3ctviynrs",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/2-3-s0267nb07pqogrjy7fd8",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/2-4-s0267nb3l8liu6kq93qz",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/2-5-s0267nb7kk166yn50ev8",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/2-6-s0267ncr0sqpu6v515sd",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class2/team6/"
+      }
+    }
+  },
+  "3": {
+    "shelf": "https://padlet.com/naetoms1/3-s0267nfmou1crpydoxs4",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/3-1-s0267nc4ai8dlbg3cqmb",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/3-2-s0267ncikr73mkmodymf",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/3-3-s0267nczxdk3q26epqpc",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/3-4-s0267nc9ls4vh4pi7mhk",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/3-5-s0267ncupcuqpjx9rky6",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/3-6-s0267ncnn23k0mxr3ge9",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class3/team6/"
+      }
+    }
+  },
+  "4": {
+    "shelf": "https://padlet.com/naetoms1/4-s0267ngw8uy2dkwabhfp",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/4-1-s0267nc32wgfs0w1vbn0",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/4-2-s0267ncl0d3nx0conclx",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/4-3-s0267ndvmjxvuyeoi1qy",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/4-4-s0267ndwdar8glhg12f9",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/4-5-s0267ndx979a28eeq8gf",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/4-6-s0267nd1br3oka46ai7j",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class4/team6/"
+      }
+    }
+  },
+  "5": {
+    "shelf": "https://padlet.com/naetoms1/5-s0267ng4h2itna3vyb7y",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/5-1-s0267ndkep8diivf0ir1",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/5-2-s0267ndvivtn0dxpm51t",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/5-3-s0267nd9itcezrs28ako",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/5-4-s0267nd472tk1c6wvftb",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/5-5-s0267ndcfv0x2i6m7iss",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/5-6-s0267ndbhhtngf3bchjd",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class5/team6/"
+      }
+    }
+  },
+  "6": {
+    "shelf": "https://padlet.com/naetoms1/6-s0267ngypwya3kokla2f",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/6-1-s0267nee6wxuzfindh5l",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/6-2-s0267ne228e7pnko96mb",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/6-3-s0267ne09abdyg61p34t",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/6-4-s0267ne1x56u16rteldc",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/6-5-s0267nekw3rvr6nmuvw2",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/6-6-s0267nedise67qs0zek1",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class6/team6/"
+      }
+    }
+  },
+  "7": {
+    "shelf": "https://padlet.com/naetoms1/7-s0267ngm0qjw6gak72mx",
+    "teams": {
+      "1": {
+        "workspace": "https://padlet.com/naetoms1/7-1-s0267neje1jqv2sknro4",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team1/"
+      },
+      "2": {
+        "workspace": "https://padlet.com/naetoms1/7-2-s0267neapcf71f04cdju",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team2/"
+      },
+      "3": {
+        "workspace": "https://padlet.com/naetoms1/7-3-s0267ne2ktsn3feajfcg",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team3/"
+      },
+      "4": {
+        "workspace": "https://padlet.com/naetoms1/7-4-s0267neisjfrbwysoeag",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team4/"
+      },
+      "5": {
+        "workspace": "https://padlet.com/naetoms1/7-5-s0267nezqcz7rynix01q",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team5/"
+      },
+      "6": {
+        "workspace": "https://padlet.com/naetoms1/7-6-s0267nepnnec128cx3po",
+        "result": "https://sukhavati44.github.io/uiyeo-2612/class7/team6/"
+      }
+    }
+  }
+}
+</script>
+<script>
+function initLesson() {
+  const c = new URLSearchParams(location.search).get('class');
+  if (!/^[1-7]$/.test(c ?? '')) {
+    if (c !== null) document.getElementById('class-picker-prompt').textContent = '1반부터 7반 사이에서 선택하세요.';
+    return null;
+  }
+  const selected = JSON.parse(document.getElementById('lesson-data').textContent)[c];
+  const links = { SHELF: selected.shelf };
+  for (const [t, team] of Object.entries(selected.teams)) {
+    links['WS' + t] = team.workspace;
+    links['RES' + t] = team.result;
+  }
+  const displayUrl = url => url ? url.replace(/^https:\/\//, '') : '링크 준비 중';
+  const labels = { CLASS: c, SHELFTXT: displayUrl(links.SHELF), RESTXT1: displayUrl(links.RES1) };
+  document.querySelectorAll('[data-label]').forEach(el => {
+    el.textContent = labels[el.dataset.label];
+  });
+  document.querySelectorAll('[data-link]').forEach(el => {
+    const url = links[el.dataset.link];
+    if (url) el.href = url;
+    else {
+      el.setAttribute('aria-disabled', 'true');
+      const label = el.querySelector('.open') || el;
+      label.textContent = '링크 준비 중';
+    }
+  });
+  document.querySelectorAll('[data-qr-link]').forEach(el => {
+    const url = links[el.dataset.qrLink];
+    if (url) el.dataset.qr = url;
+    else el.textContent = '준비 중';
+  });
+  document.title += ' · 3학년 ' + c + '반';
+  document.getElementById('class-picker').hidden = true;
+  document.body.classList.remove('class-pending');
+  return c;
+}
+</script>
+
+
+<script>
+/* ── 행랑채 소개 HTML 주소 ── */
+const HANGRANG_URL = "https://sukhavati44.github.io/2612-aicamp/%EA%B5%90%EC%95%88/hangrang/";
+
+(function () {
+  if (!initLesson()) return;
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const chrome = document.getElementById('chrome');
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  const notes = document.getElementById('notes');
+  const notesBody = document.getElementById('notes-body');
+  let cur = 0;
+  let demoTimer = null;
+
+  /* 화면 맞춤 */
+  function fit() {
+    const s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    stage.style.transform = "translate(-50%, -50%) scale(" + s + ")";
+  }
+  window.addEventListener('resize', fit); fit();
+
+  /* QR */
+  function makeQRs() {
+    if (typeof QRCode === 'undefined') {
+      document.querySelectorAll('[data-qr]').forEach(el => {
+        el.style.display = 'grid'; el.style.placeItems = 'center'; el.style.fontSize = '14px';
+        el.style.color = '#888'; el.style.textAlign = 'center'; el.textContent = 'QR 생성 불가(오프라인)';
+      });
+      return;
+    }
+    document.querySelectorAll('[data-qr]').forEach(el => {
+      new QRCode(el, { text: el.dataset.qr, width: 512, height: 512, colorDark: '#18203a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    });
+  }
+  makeQRs();
+
+  /* 행랑채 자리 */
+  /* 파일을 직접 열면(file://) 유튜브 삽입 재생이 막히므로 영상 칸에 안내 */
+  if (location.protocol === 'file:') {
+    document.querySelectorAll('.video-box .fallback').forEach(el => {
+      el.innerHTML = '⚠️ 파일을 직접 열어 영상이 재생되지 않습니다.<br><br>교안 폴더의 <b style="color:#f0b429">open-lesson.cmd</b>로 다시 여세요.';
+    });
+    document.querySelectorAll('.slide[data-video]').forEach(s => s.removeAttribute('data-video'));
+  }
+
+  /* 행랑채 쇼케이스: 버튼을 누르면 화면 전체로 열고, Esc나 닫기로 돌아온다 */
+  const hgOverlay = document.createElement('div');
+  hgOverlay.id = 'hg-overlay';
+  hgOverlay.innerHTML = '<button class="hg-close">← 교안으로 (Esc)</button>';
+  document.body.appendChild(hgOverlay);
+  function openHangrang() {
+    if (!HANGRANG_URL) return;
+    const fr = document.createElement('iframe');
+    fr.src = HANGRANG_URL; fr.title = '행랑채'; fr.allow = 'fullscreen; autoplay';
+    hgOverlay.appendChild(fr);
+    hgOverlay.classList.add('open');
+    setTimeout(() => fr.focus(), 300);
+  }
+  function closeHangrang() {
+    const fr = hgOverlay.querySelector('iframe'); if (fr) fr.remove();
+    hgOverlay.classList.remove('open'); window.focus();
+  }
+  document.getElementById('hg-open').addEventListener('click', openHangrang);
+  hgOverlay.querySelector('.hg-close').addEventListener('click', closeHangrang);
+  window.addEventListener('message', e => { const fr = hgOverlay.querySelector('iframe');
+    if (fr && e.source === fr.contentWindow && e.origin === new URL(HANGRANG_URL).origin && e.data?.type === 'hangrang-close') closeHangrang(); });
+  document.addEventListener('keydown', e => {
+    if (hgOverlay.classList.contains('open')) { if (e.key === 'Escape') closeHangrang(); e.stopImmediatePropagation(); }
+  }, true);
+
+  /* 영상: 현재 슬라이드에서만 불러오고 떠나면 끈다 */
+  function setVideo(slide, on) {
+    const src = slide.dataset.video; if (!src) return;
+    const box = slide.querySelector('.video-box');
+    let fr = box.querySelector('iframe');
+    if (on && !fr) {
+      fr = document.createElement('iframe');
+      fr.src = src; fr.title = '영상';
+      fr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      fr.referrerPolicy = 'strict-origin-when-cross-origin'; fr.allowFullscreen = true;
+      box.appendChild(fr);
+    } else if (!on && fr) { fr.remove(); }
+  }
+
+  /* 사용법 데모: 단계 자동 반복 */
+  const cursorPos = {
+    'd-enter': [[50, 55], [24, 30], [22, 27], [70, 70]],
+    'd-post':  [[22, 91], [60, 30], [78, 86], [24, 22]],
+    'd-review':[[42, 62], [88, 56], [22, 26], [70, 88]]
+  };
+  function runDemo(slide) {
+    clearInterval(demoTimer);
+    const demo = slide.querySelector('.demo'); if (!demo) return;
+    const n = +demo.dataset.steps; const list = slide.querySelector('.demo-steps');
+    const cursor = demo.querySelector('.cursor');
+    let step = 1;
+    const apply = () => {
+      demo.dataset.step = step;
+      [...list.children].forEach((li, i) => li.classList.toggle('cur', i === step - 1));
+      const p = (cursorPos[demo.id] || [])[step - 1];
+      if (p && cursor) {
+        cursor.style.left = p[0] + '%'; cursor.style.top = p[1] + '%';
+        cursor.classList.remove('click');
+        setTimeout(() => cursor.classList.add('click'), 950);
+      }
+    };
+    apply();
+    demoTimer = setInterval(() => { step = step % n + 1; apply(); }, 3200);
+  }
+
+  function frags(slide) { return [...slide.querySelectorAll('.f')]; }
+
+  function show(i, revealAll) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    const prev = slides[cur];
+    if (prev && prev !== slides[i]) { prev.classList.remove('active'); setVideo(prev, false); }
+    cur = i;
+    const s = slides[cur];
+    s.classList.add('active');
+    frags(s).forEach(f => f.classList.toggle('on', !!revealAll));
+    setVideo(s, true);
+    runDemo(s);
+    const dark = s.classList.contains('dark') || s.classList.contains('ember');
+    chrome.classList.toggle('on-dark', dark);
+    counter.textContent = (cur + 1) + ' / ' + slides.length;
+    progress.style.width = ((cur + 1) / slides.length * 100) + '%';
+    notesBody.innerHTML = (s.dataset.notes || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+    if (location.hash !== '#' + (cur + 1)) {
+      if (location.protocol === 'file:') location.replace('#' + (cur + 1));
+      else history.replaceState(null, '', '#' + (cur + 1));
+    }
+  }
+
+  function next() {
+    const hidden = frags(slides[cur]).filter(f => !f.classList.contains('on'));
+    if (hidden.length) { hidden[0].classList.add('on'); return; }
+    if (cur < slides.length - 1) show(cur + 1, false);
+  }
+  function prev() { if (cur > 0) show(cur - 1, true); }
+
+  document.addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,textarea')) return;
+    const k = e.key;
+    if (k === 'Enter' && e.target.closest?.('a,button')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0, false);
+    else if (k === 'End') show(slides.length - 1, true);
+    else if (k === 'f' || k === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if (k === 'n' || k === 'N') notes.classList.toggle('show');
+  });
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  setTimeout(() => document.getElementById('help').classList.add('hide'), 6000);
+
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.slice(1), 10);
+    if (!isNaN(n) && n - 1 !== cur) show(n - 1, true);
+  });
+  const start = parseInt((location.hash || '').slice(1), 10);
+  show(isNaN(start) ? 0 : start - 1, false);
+})();
+</script>
+</body>
+</html>
